@@ -34,3 +34,5 @@ g(k) densities (>= 0 everywhere), and residual plots to figures/.
 ## Method note
 Butterfly arbitrage is ruled out via the Gatheral-Jacquier condition on the implied
 density; calendar arbitrage via monotonic total variance in maturity.
+## Used by
+This model is the calibration backend for [volsurf-service](https://github.com/Xzaos/volsurf-service).
