@@ -5,7 +5,6 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from svisurf.arbitrage import ViolationReport
 from svisurf.calibrate import CalibrationResult, calibrate_slice
 from svisurf.svi import log_moneyness, svi_total_var, total_var_to_iv
 

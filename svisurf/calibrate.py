@@ -19,7 +19,7 @@ from dataclasses import dataclass, field
 
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
-from scipy.optimize import Bounds, LinearConstraint, minimize
+from scipy.optimize import Bounds, minimize
 
 from svisurf.arbitrage import ViolationReport, butterfly_density
 from svisurf.svi import iv_to_total_var, log_moneyness, svi_total_var, total_var_to_iv

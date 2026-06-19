@@ -12,27 +12,23 @@ Run from the repository root::
 from __future__ import annotations
 
 import pathlib
-import sys
 
-import matplotlib
-matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-ROOT = pathlib.Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
-
 from svisurf.arbitrage import butterfly_density
 from svisurf.calibrate import calibrate_slice
+from svisurf.ssvi import calibrate_surface
 from svisurf.svi import log_moneyness, svi_total_var, total_var_to_iv
-from svisurf.ssvi import calibrate_surface, ssvi_total_var
 
+plt.switch_backend("Agg")
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
 FIGURES = ROOT / "figures"
 DATA = ROOT / "data" / "sample_quotes.csv"
 
 K_PLOT = np.linspace(-0.5, 0.5, 300)
-STRIKE_PLOT_GRID = np.linspace(0.7, 1.3, 300)
 
 
 # ---------------------------------------------------------------------------
@@ -62,8 +58,11 @@ def load_slices(path: pathlib.Path) -> list[dict]:
 
 def calibrate_all_slices(slices: list[dict]) -> list[dict]:
     results = []
-    print("\n-- SVI per-slice calibration ------------------------------------------")
-    print(f"  {'T':>6}  {'a':>8}  {'b':>8}  {'rho':>8}  {'m':>8}  {'sigma':>8}  {'RMSE':>10}  converged")
+    print("\n-- SVI per-slice calibration -------------------------------------------")
+    print(
+        f"  {'T':>6}  {'a':>8}  {'b':>8}  {'rho':>8}"
+        f"  {'m':>8}  {'sigma':>8}  {'RMSE':>10}  converged"
+    )
     for s in slices:
         res = calibrate_slice(
             market_ivs=s["market_ivs"],
@@ -94,8 +93,12 @@ def calibrate_all_slices(slices: list[dict]) -> list[dict]:
 
 def calibrate_ssvi(slices: list[dict]) -> dict:
     surface = calibrate_surface(slices)
-    print("\n-- SSVI surface calibration -------------------------------------------")
-    print(f"  rho={surface['rho']:.5f}  eta={surface['eta']:.5f}  gamma={surface['gamma']:.5f}")
+    print("\n-- SSVI surface calibration --------------------------------------------")
+    print(
+        f"  rho={surface['rho']:.5f}"
+        f"  eta={surface['eta']:.5f}"
+        f"  gamma={surface['gamma']:.5f}"
+    )
     print("  theta_t per maturity:")
     for T, th in surface["theta_t"].items():
         print(f"    T={T:.2f}  theta_t={th:.6f}")
@@ -117,8 +120,7 @@ def plot_surface(calibrated: list[dict], surface: dict) -> None:
     fig = plt.figure(figsize=(9, 6))
     ax = fig.add_subplot(111, projection="3d")
 
-    maturities = [r["slice"]["maturity"] for r in calibrated]
-    n = len(maturities)
+    n = len(calibrated)
 
     for i, entry in enumerate(calibrated):
         s = entry["slice"]
@@ -126,9 +128,7 @@ def plot_surface(calibrated: list[dict], surface: dict) -> None:
         T = s["maturity"]
         color = _slice_color(i, n)
 
-        iv_fit = total_var_to_iv(
-            np.maximum(svi_total_var(K_PLOT, **p), 0.0), T
-        )
+        iv_fit = total_var_to_iv(np.maximum(svi_total_var(K_PLOT, **p), 0.0), T)
         ax.plot(
             K_PLOT,
             np.full_like(K_PLOT, T),
@@ -159,7 +159,7 @@ def plot_surface(calibrated: list[dict], surface: dict) -> None:
 
 
 def plot_g_density(calibrated: list[dict]) -> None:
-    """g(k) per slice — must be >= 0 everywhere."""
+    """g(k) per slice -- must be >= 0 everywhere."""
     fig, ax = plt.subplots(figsize=(8, 4))
     n = len(calibrated)
 
@@ -167,7 +167,9 @@ def plot_g_density(calibrated: list[dict]) -> None:
         p = entry["result"].params
         T = entry["slice"]["maturity"]
         g = butterfly_density(K_PLOT, **p)
-        ax.plot(K_PLOT, g, color=_slice_color(i, n), linewidth=1.6, label=f"T={T:.2f}")
+        ax.plot(
+            K_PLOT, g, color=_slice_color(i, n), linewidth=1.6, label=f"T={T:.2f}"
+        )
 
     ax.axhline(0.0, color="black", linewidth=0.8, linestyle="--")
     ax.set_xlabel("Log-moneyness k")
@@ -194,14 +196,16 @@ def plot_residuals(calibrated: list[dict]) -> None:
         color = _slice_color(i, n)
 
         k_mkt = log_moneyness(s["strikes"], s["forward"])
-        iv_fit = total_var_to_iv(
-            np.maximum(svi_total_var(k_mkt, **p), 0.0), T
-        )
+        iv_fit = total_var_to_iv(np.maximum(svi_total_var(k_mkt, **p), 0.0), T)
 
         ax.scatter(k_mkt, s["market_ivs"], color=color, s=28, label="Market", zorder=5)
-        ax.plot(K_PLOT, total_var_to_iv(
-            np.maximum(svi_total_var(K_PLOT, **p), 0.0), T
-        ), color=color, linewidth=1.6, label="Fitted")
+        ax.plot(
+            K_PLOT,
+            total_var_to_iv(np.maximum(svi_total_var(K_PLOT, **p), 0.0), T),
+            color=color,
+            linewidth=1.6,
+            label="Fitted",
+        )
 
         residuals = s["market_ivs"] - iv_fit
         ax2 = ax.twinx()
@@ -214,7 +218,9 @@ def plot_residuals(calibrated: list[dict]) -> None:
         ax.set_ylabel("Implied volatility")
         ax.legend(fontsize=8)
 
-    fig.suptitle("Market vs fitted implied volatility (bars = residuals)", y=1.01, fontsize=10)
+    fig.suptitle(
+        "Market vs fitted implied volatility (bars = residuals)", y=1.01, fontsize=10
+    )
     fig.tight_layout()
     fig.savefig(FIGURES / "residuals.png", dpi=150, bbox_inches="tight")
     plt.close(fig)
@@ -229,8 +235,10 @@ def plot_residuals(calibrated: list[dict]) -> None:
 def main() -> None:
     print(f"Loading {DATA}")
     slices = load_slices(DATA)
-    print(f"  {len(slices)} expiry slices, "
-          f"{sum(len(s['strikes']) for s in slices)} total quotes")
+    print(
+        f"  {len(slices)} expiry slices, "
+        f"{sum(len(s['strikes']) for s in slices)} total quotes"
+    )
 
     calibrated = calibrate_all_slices(slices)
     surface = calibrate_ssvi(slices)

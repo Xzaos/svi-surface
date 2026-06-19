@@ -19,7 +19,9 @@ from svisurf.svi import iv_to_total_var, log_moneyness, total_var_to_iv
 _PARAM_NAMES_GLOBAL: list[str] = ["rho", "eta", "gamma"]
 
 
-def _phi(theta_t: float | NDArray[np.float64], eta: float, gamma: float) -> NDArray[np.float64]:
+def _phi(
+    theta_t: float | NDArray[np.float64], eta: float, gamma: float
+) -> NDArray[np.float64]:
     """Power-law wing-flattening function.
 
     Formula::
