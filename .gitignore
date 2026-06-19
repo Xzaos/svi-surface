@@ -1,0 +1,11 @@
+.claude/
+CLAUDE.md
+.specstory/
+__pycache__/
+.venv/
+.env
+.DS_Store
+data/raw/
+figures/*.png
+dist/
+*.egg-info/
