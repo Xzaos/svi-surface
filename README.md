@@ -29,7 +29,7 @@ g(k) densities (>= 0 everywhere), and residual plots to figures/.
 - Constraints guarantee static no-arbitrage of the fitted surface, not that the
   input quotes are themselves arb-free.
 - SSVI is a parsimonious global form; very irregular surfaces may trade fit accuracy
-  for global consistency — a deliberate robustness choice.
+  for global consistency.
 
 ## Method note
 Butterfly arbitrage is ruled out via the Gatheral-Jacquier condition on the implied
